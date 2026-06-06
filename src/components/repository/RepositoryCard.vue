@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ArrowUpRight, Code2, Copy, Eye, GitBranch, GitFork, RefreshCw, Sparkles, Star } from '@lucide/vue'
+import { ref } from 'vue'
+import { ArrowUpRight, Check, Code2, Copy, Eye, GitBranch, GitFork, RefreshCw, Sparkles, Star } from '@lucide/vue'
 import type { RepositoryState } from '../../types/repository'
 import { formatDate, formatNumber, isValidExternalUrl } from '../../utils/formatters'
 
@@ -11,6 +12,19 @@ defineProps<{
 defineEmits<{
   retry: []
 }>()
+
+const copiedUrl = ref(false)
+let copyResetTimer: ReturnType<typeof setTimeout> | undefined
+
+async function copyRepositoryUrl(url: string) {
+  await navigator.clipboard.writeText(url)
+
+  copiedUrl.value = true
+  window.clearTimeout(copyResetTimer)
+  copyResetTimer = window.setTimeout(() => {
+    copiedUrl.value = false
+  }, 1800)
+}
 </script>
 
 <template>
@@ -59,10 +73,21 @@ defineEmits<{
       <p class="repo-full-name">{{ state.repository.fullName }}</p>
       <p class="description">{{ state.repository.description ?? '暂无项目描述' }}</p>
 
-      <a class="repo-url" :href="state.repository.htmlUrl" target="_blank" rel="noreferrer">
-        <Copy :size="15" aria-hidden="true" />
-        <span>{{ state.repository.htmlUrl }}</span>
-      </a>
+      <div class="repo-url">
+        <button
+          class="copy-url-button"
+          type="button"
+          :aria-label="`复制 ${state.repository.fullName} 的 GitHub 地址`"
+          @click="copyRepositoryUrl(state.repository.htmlUrl)"
+        >
+          <Check v-if="copiedUrl" :size="15" aria-hidden="true" />
+          <Copy v-else :size="15" aria-hidden="true" />
+        </button>
+        <a :href="state.repository.htmlUrl" target="_blank" rel="noreferrer">
+          {{ state.repository.htmlUrl }}
+        </a>
+        <span v-if="copiedUrl" class="copy-feedback" role="status">已复制</span>
+      </div>
 
       <div v-if="state.repository.topics.length" class="topic-list" aria-label="项目标签">
         <span v-for="topic in state.repository.topics.slice(0, 5)" :key="topic" class="topic">
@@ -100,10 +125,6 @@ defineEmits<{
         >
           <Eye :size="18" aria-hidden="true" />
           <span>Demo</span>
-        </a>
-        <a class="secondary-action" :href="state.repository.cloneUrl">
-          <Copy :size="18" aria-hidden="true" />
-          <span>HTTPS 地址</span>
         </a>
       </div>
     </template>
@@ -258,6 +279,7 @@ h3 {
 }
 
 .repo-url {
+  position: relative;
   display: flex;
   align-items: center;
   min-width: 0;
@@ -272,8 +294,35 @@ h3 {
   font-weight: 700;
 }
 
-.repo-url span {
+.copy-url-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.copy-url-button:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  transform: translateY(-1px);
+}
+
+.repo-url a {
   min-width: 0;
+  flex: 1;
+  color: inherit;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -282,6 +331,21 @@ h3 {
 .repo-url:hover {
   color: var(--text);
   border-color: var(--accent);
+}
+
+.copy-feedback {
+  position: absolute;
+  left: 12px;
+  bottom: calc(100% + 8px);
+  padding: 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 46%, var(--border));
+  border-radius: 6px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--text) 12%, transparent);
+  font-size: 0.76rem;
+  white-space: nowrap;
+  animation: copy-pop 180ms ease both;
 }
 
 .topic-list {
@@ -463,6 +527,18 @@ h3 {
   .project-card,
   .project-card:hover {
     transform: none;
+  }
+}
+
+@keyframes copy-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 </style>
