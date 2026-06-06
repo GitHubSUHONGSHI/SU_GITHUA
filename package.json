@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "generate:github-data": "node scripts/generate-static-github-data.mjs",
+    "prebuild": "npm run generate:github-data",
     "build": "vue-tsc -b && vite build",
     "preview": "vite preview"
   },

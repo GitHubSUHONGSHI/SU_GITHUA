@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight, Code2, Eye, GitBranch, GitFork, RefreshCw, Sparkles, Star } from '@lucide/vue'
+import { ArrowUpRight, Code2, Copy, Eye, GitBranch, GitFork, RefreshCw, Sparkles, Star } from '@lucide/vue'
 import type { RepositoryState } from '../../types/repository'
 import { formatDate, formatNumber, isValidExternalUrl } from '../../utils/formatters'
 
@@ -38,10 +38,12 @@ defineEmits<{
       <h3>{{ state.target.repo }}</h3>
       <p class="repo-full-name">{{ state.target.owner }}/{{ state.target.repo }}</p>
       <p class="description">{{ state.message }}</p>
-      <button class="secondary-action" type="button" @click="$emit('retry')">
-        <RefreshCw :size="17" aria-hidden="true" />
-        <span>重试</span>
-      </button>
+      <div class="card-actions error-actions">
+        <button class="secondary-action" type="button" @click="$emit('retry')">
+          <RefreshCw :size="17" aria-hidden="true" />
+          <span>重试</span>
+        </button>
+      </div>
     </template>
 
     <template v-else>
@@ -56,6 +58,11 @@ defineEmits<{
       <h3>{{ state.repository.name }}</h3>
       <p class="repo-full-name">{{ state.repository.fullName }}</p>
       <p class="description">{{ state.repository.description ?? '暂无项目描述' }}</p>
+
+      <a class="repo-url" :href="state.repository.htmlUrl" target="_blank" rel="noreferrer">
+        <Copy :size="15" aria-hidden="true" />
+        <span>{{ state.repository.htmlUrl }}</span>
+      </a>
 
       <div v-if="state.repository.topics.length" class="topic-list" aria-label="项目标签">
         <span v-for="topic in state.repository.topics.slice(0, 5)" :key="topic" class="topic">
@@ -81,7 +88,7 @@ defineEmits<{
       <div class="card-actions">
         <a class="primary-action" :href="state.repository.htmlUrl" target="_blank" rel="noreferrer">
           <GitBranch :size="18" aria-hidden="true" />
-          <span>GitHub</span>
+          <span>查看仓库</span>
           <ArrowUpRight :size="16" aria-hidden="true" />
         </a>
         <a
@@ -94,6 +101,10 @@ defineEmits<{
           <Eye :size="18" aria-hidden="true" />
           <span>Demo</span>
         </a>
+        <a class="secondary-action" :href="state.repository.cloneUrl">
+          <Copy :size="18" aria-hidden="true" />
+          <span>HTTPS 地址</span>
+        </a>
       </div>
     </template>
   </article>
@@ -103,18 +114,19 @@ defineEmits<{
 .project-card {
   position: relative;
   display: flex;
-  min-height: 460px;
-  padding: 26px;
+  min-height: 390px;
+  padding: 24px;
   flex-direction: column;
-  border: 1px solid var(--border);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
   border-radius: 8px;
   background:
-    linear-gradient(145deg, color-mix(in srgb, var(--panel) 96%, transparent), transparent),
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 5%, transparent), transparent 36%),
+    linear-gradient(180deg, color-mix(in srgb, var(--panel) 96%, transparent), var(--panel)),
     var(--panel);
-  box-shadow: var(--shadow);
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--text) 8%, transparent);
   animation: card-in 520ms ease both;
   animation-delay: var(--delay);
-  transform-style: preserve-3d;
   transition:
     transform 260ms ease,
     border-color 220ms ease,
@@ -123,40 +135,45 @@ defineEmits<{
 }
 
 .project-card:hover {
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 58%, var(--border));
   box-shadow:
-    var(--shadow),
-    0 22px 0 color-mix(in srgb, var(--accent) 10%, transparent);
-  transform: translateY(-7px) rotateX(3deg) rotateY(-3deg);
+    0 24px 58px color-mix(in srgb, var(--text) 12%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--accent) 18%, transparent);
+  transform: translateY(-6px);
 }
 
 .project-card::before {
   position: absolute;
-  inset: 0;
-  border-top: 6px solid var(--accent);
-  border-radius: 8px;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 14%, transparent));
   content: '';
   pointer-events: none;
-  transform: translateZ(18px);
 }
 
 .project-card::after {
   position: absolute;
-  right: 18px;
-  bottom: 18px;
-  width: 44%;
-  height: 34%;
-  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
-  border-radius: 8px;
+  inset: 0;
+  background:
+    linear-gradient(115deg, transparent 8%, color-mix(in srgb, var(--accent) 9%, transparent) 42%, transparent 62%),
+    radial-gradient(circle at 82% 10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 34%);
   content: '';
-  opacity: 0;
+  opacity: 0.42;
   pointer-events: none;
-  transform: translateZ(-18px) translate(16px, 16px);
-  transition: opacity 220ms ease;
+  transform: translateX(-18%);
+  transition:
+    opacity 220ms ease,
+    transform 360ms ease;
 }
 
 .project-card:hover::after {
-  opacity: 1;
+  opacity: 0.78;
+  transform: translateX(0);
+}
+
+.project-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .card-topline,
@@ -171,24 +188,38 @@ defineEmits<{
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 26px;
+  margin-bottom: 28px;
 }
 
 .repo-index {
-  color: var(--muted);
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: color-mix(in srgb, var(--muted) 76%, var(--text));
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.repo-index::after {
+  display: block;
+  width: 34px;
+  height: 1px;
+  background: color-mix(in srgb, var(--accent) 42%, transparent);
+  content: '';
 }
 
 .status-chip,
 .topic {
   display: inline-flex;
   align-items: center;
-  min-height: 30px;
+  min-height: 28px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: var(--chip);
+  background: color-mix(in srgb, var(--chip) 74%, transparent);
   font-size: 0.78rem;
   font-weight: 700;
+  backdrop-filter: blur(12px);
 }
 
 .status-chip {
@@ -198,14 +229,15 @@ defineEmits<{
 
 .status-chip.error {
   color: var(--danger);
-  border-color: color-mix(in srgb, var(--danger) 60%, var(--border));
+  border-color: color-mix(in srgb, var(--danger) 46%, var(--border));
+  background: color-mix(in srgb, var(--danger) 8%, var(--panel));
 }
 
 h3 {
   margin: 0;
   font-family: 'Archivo', 'Arial Black', sans-serif;
-  font-size: clamp(2rem, 4vw, 3.4rem);
-  line-height: 0.95;
+  font-size: clamp(1.78rem, 3vw, 2.65rem);
+  line-height: 1.02;
   letter-spacing: 0;
   overflow-wrap: anywhere;
 }
@@ -218,11 +250,38 @@ h3 {
 }
 
 .description {
-  margin: 28px 0 0;
+  margin: 24px 0 0;
   color: var(--text);
   font-size: 1.02rem;
-  line-height: 1.7;
+  line-height: 1.65;
   overflow-wrap: anywhere;
+}
+
+.repo-url {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--panel-strong) 76%, transparent);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.repo-url span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.repo-url:hover {
+  color: var(--text);
+  border-color: var(--accent);
 }
 
 .topic-list {
@@ -238,15 +297,17 @@ h3 {
 .repo-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: auto 0 24px;
-  padding-top: 32px;
+  gap: 8px;
+  margin: auto 0 18px;
+  padding-top: 28px;
 }
 
 .repo-metrics div {
   min-width: 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
 }
 
 .repo-metrics dt {
@@ -270,6 +331,16 @@ h3 {
   margin-top: auto;
 }
 
+.error-actions {
+  justify-content: flex-start;
+  margin-top: 26px;
+}
+
+.error-actions .secondary-action {
+  flex: 0 0 auto;
+  min-width: 128px;
+}
+
 .primary-action,
 .secondary-action {
   display: inline-flex;
@@ -279,7 +350,7 @@ h3 {
   gap: 8px;
   padding: 0 16px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 8px;
   font-weight: 700;
   transition:
     transform 180ms ease,
@@ -296,7 +367,7 @@ h3 {
 
 .secondary-action {
   color: var(--text);
-  background: transparent;
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
 }
 
 .primary-action:hover,
@@ -306,6 +377,14 @@ h3 {
 
 .project-card.is-error .description {
   color: var(--danger);
+}
+
+.project-card.is-error {
+  min-height: 330px;
+}
+
+.project-card.is-error::before {
+  background: linear-gradient(180deg, var(--danger), color-mix(in srgb, var(--danger) 12%, transparent));
 }
 
 .project-card.is-loading {
@@ -362,7 +441,7 @@ h3 {
 
 @media (max-width: 680px) {
   .project-card {
-    min-height: 430px;
+    min-height: 330px;
     padding: 22px;
   }
 
@@ -376,7 +455,7 @@ h3 {
 
   .primary-action,
   .secondary-action {
-    flex: 1 1 100%;
+    flex: 1 1 auto;
   }
 }
 

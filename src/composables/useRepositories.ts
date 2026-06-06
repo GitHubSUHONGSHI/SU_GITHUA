@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
+import { staticGithubRepositories } from '../data/github-static'
 import { repositoryTargets, type RepositoryTarget } from '../data/repositories'
-import { fetchRepository, GitHubApiError } from '../services/github'
+import { GitHubApiError } from '../services/github'
 import type { RepositoryState } from '../types/repository'
 
 function createLoadingStates(): RepositoryState[] {
@@ -36,32 +37,24 @@ export function useRepositories() {
     repositoryStates.value.some((state) => state.status === 'loading'),
   )
 
-  async function loadRepositories() {
-    repositoryStates.value = createLoadingStates()
+  function loadRepositories() {
+    repositoryStates.value = repositoryTargets.map((target) => {
+      const snapshot = staticGithubRepositories.find(
+        (item) => item.target.owner === target.owner && item.target.repo === target.repo,
+      )
 
-    const results = await Promise.allSettled(
-      repositoryTargets.map(async (target) => ({
-        target,
-        repository: await fetchRepository(target),
-      })),
-    )
-
-    repositoryStates.value = results.map((result, index) => {
-      const target = repositoryTargets[index]
-
-      if (result.status === 'fulfilled') {
+      if (snapshot) {
         return {
           status: 'success',
           target,
-          repository: result.value.repository,
+          repository: snapshot.repository,
         }
       }
 
       return {
         status: 'error',
         target,
-        message: githubErrorMessage(result.reason, target),
-        statusCode: result.reason instanceof GitHubApiError ? result.reason.status : undefined,
+        message: `${target.owner}/${target.repo} 没有可用的构建时快照，请重新生成仓库数据。`,
       }
     })
   }

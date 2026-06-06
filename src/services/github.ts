@@ -5,6 +5,8 @@ export interface GitHubRepository {
   fullName: string
   description: string | null
   htmlUrl: string
+  cloneUrl: string
+  sshUrl: string
   homepage: string | null
   language: string | null
   topics: string[]
@@ -26,6 +28,8 @@ interface GitHubRepositoryResponse {
   full_name: string
   description: string | null
   html_url: string
+  clone_url: string
+  ssh_url: string
   homepage: string | null
   language: string | null
   topics?: string[]
@@ -95,6 +99,8 @@ export async function fetchRepository(target: RepositoryTarget): Promise<GitHubR
     fullName: data.full_name,
     description: data.description,
     htmlUrl: data.html_url,
+    cloneUrl: data.clone_url,
+    sshUrl: data.ssh_url,
     homepage: data.homepage,
     language: data.language,
     topics: data.topics ?? [],

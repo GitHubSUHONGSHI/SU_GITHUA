@@ -1,12 +1,7 @@
 import { computed, ref } from 'vue'
+import { staticGithubRepositories } from '../data/github-static'
 import { repositoryTargets, type RepositoryTarget } from '../data/repositories'
-import {
-  type CommitType,
-  fetchRepositoryCommits,
-  GitHubApiError,
-  type GitHubCommit,
-} from '../services/github'
-import { githubErrorMessage } from './useRepositories'
+import { type CommitType, type GitHubCommit } from '../services/github'
 
 export const commitTypes: CommitType[] = [
   'feat',
@@ -150,40 +145,26 @@ export function useCommitTrends() {
     trendStates.value.reduce((sum, state) => (state.status === 'success' ? sum + state.total : sum), 0),
   )
 
-  async function loadCommitTrends() {
-    trendStates.value = createLoadingStates()
+  function loadCommitTrends() {
+    trendStates.value = repositoryTargets.map((target) => {
+      const snapshot = staticGithubRepositories.find(
+        (item) => item.target.owner === target.owner && item.target.repo === target.repo,
+      )
 
-    const results = await Promise.allSettled(
-      repositoryTargets.map(async (target) => {
-        const commits = await fetchRepositoryCommits(target)
-
-        return {
-          target,
-          commits,
-          points: buildTrendPoints(commits),
-          total: commits.length,
-        }
-      }),
-    )
-
-    trendStates.value = results.map((result, index) => {
-      const target = repositoryTargets[index]
-
-      if (result.status === 'fulfilled') {
+      if (snapshot) {
         return {
           status: 'success',
           target,
-          commits: result.value.commits,
-          points: result.value.points,
-          total: result.value.total,
+          commits: snapshot.commits,
+          points: buildTrendPoints(snapshot.commits),
+          total: snapshot.commits.length,
         }
       }
 
       return {
         status: 'error',
         target,
-        message: githubErrorMessage(result.reason, target, '提交记录'),
-        statusCode: result.reason instanceof GitHubApiError ? result.reason.status : undefined,
+        message: `${target.owner}/${target.repo} 没有可用的提交快照，请重新生成仓库数据。`,
       }
     })
   }
