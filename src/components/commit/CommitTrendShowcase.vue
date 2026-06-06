@@ -22,7 +22,7 @@ defineEmits<{
   <section class="commit-showcase" aria-labelledby="commit-title">
     <div class="commit-copy">
       <p class="eyebrow">Commit Intelligence</p>
-      <h2 id="commit-title">真实提交类型折线</h2>
+      <h2 id="commit-title">GITHUA曲线图</h2>
       <p class="commit-summary">
         读取最近 100 条公开提交，按功能、修复、文档、样式、重构、测试和维护类型聚合，让作品集不只展示项目，还展示项目的演进节奏。
       </p>
