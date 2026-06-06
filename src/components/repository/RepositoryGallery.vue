@@ -83,6 +83,7 @@ h2 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
+  perspective: 1400px;
 }
 
 @media (max-width: 980px) {

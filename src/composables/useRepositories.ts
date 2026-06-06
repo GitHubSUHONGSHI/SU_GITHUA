@@ -7,20 +7,20 @@ function createLoadingStates(): RepositoryState[] {
   return repositoryTargets.map((target) => ({ status: 'loading', target }))
 }
 
-function errorMessage(error: unknown, target: RepositoryTarget) {
+export function githubErrorMessage(error: unknown, target: RepositoryTarget, resource = '仓库信息') {
   if (error instanceof GitHubApiError) {
     if (error.status === 403) {
       return 'GitHub 公共 API 访问频率受限，请稍后再试。'
     }
 
     if (error.status === 404) {
-      return '仓库不存在或当前不可公开访问。'
+      return `${target.owner}/${target.repo} 的${resource}不存在或当前不可公开访问。`
     }
 
     return error.message
   }
 
-  return `网络连接异常，暂时无法加载 ${target.owner}/${target.repo}。`
+  return `网络连接异常，暂时无法加载 ${target.owner}/${target.repo} 的${resource}。`
 }
 
 export function useRepositories() {
@@ -60,7 +60,7 @@ export function useRepositories() {
       return {
         status: 'error',
         target,
-        message: errorMessage(result.reason, target),
+        message: githubErrorMessage(result.reason, target),
         statusCode: result.reason instanceof GitHubApiError ? result.reason.status : undefined,
       }
     })

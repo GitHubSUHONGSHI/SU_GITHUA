@@ -107,27 +107,56 @@ defineEmits<{
   padding: 26px;
   flex-direction: column;
   border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  border-radius: 8px;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--panel) 96%, transparent), transparent),
+    var(--panel);
   box-shadow: var(--shadow);
   animation: card-in 520ms ease both;
   animation-delay: var(--delay);
+  transform-style: preserve-3d;
   transition:
-    transform 220ms ease,
+    transform 260ms ease,
     border-color 220ms ease,
-    background 220ms ease;
+    background 220ms ease,
+    box-shadow 220ms ease;
 }
 
 .project-card:hover {
-  transform: translateY(-6px);
   border-color: var(--accent);
+  box-shadow:
+    var(--shadow),
+    0 22px 0 color-mix(in srgb, var(--accent) 10%, transparent);
+  transform: translateY(-7px) rotateX(3deg) rotateY(-3deg);
 }
 
 .project-card::before {
   position: absolute;
   inset: 0;
   border-top: 6px solid var(--accent);
+  border-radius: 8px;
   content: '';
   pointer-events: none;
+  transform: translateZ(18px);
+}
+
+.project-card::after {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: 44%;
+  height: 34%;
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  border-radius: 8px;
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transform: translateZ(-18px) translate(16px, 16px);
+  transition: opacity 220ms ease;
+}
+
+.project-card:hover::after {
+  opacity: 1;
 }
 
 .card-topline,
@@ -337,6 +366,10 @@ h3 {
     padding: 22px;
   }
 
+  .project-card:hover {
+    transform: translateY(-5px);
+  }
+
   .repo-metrics {
     grid-template-columns: 1fr;
   }
@@ -344,6 +377,13 @@ h3 {
   .primary-action,
   .secondary-action {
     flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card,
+  .project-card:hover {
+    transform: none;
   }
 }
 </style>

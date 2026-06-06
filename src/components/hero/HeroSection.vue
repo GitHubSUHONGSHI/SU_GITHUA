@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { LoaderCircle, RefreshCw } from '@lucide/vue'
+import { GitCommitHorizontal, LoaderCircle, RefreshCw } from '@lucide/vue'
 
 defineProps<{
   isLoading: boolean
   repositoryCount: number
   successfulCount: number
+  totalCommits: number
 }>()
 
 defineEmits<{
@@ -32,20 +33,33 @@ defineEmits<{
           </div>
         </div>
         <p class="eyebrow">GitHubSUHONGSHI / curated repositories</p>
-        <h1 id="page-title">欢迎进入AIJack网站</h1>
+        <h1 id="page-title">欢迎进入 AIJack 网站</h1>
         <p class="hero-summary">
-          集中展示公开仓库的项目状态、技术标签和访问入口，以作品集画廊方式快速浏览源码与 Demo。
+          集中展示公开仓库的项目状态、技术标签、提交节奏和访问入口，用真实 GitHub 数据构成一个会呼吸的作品集门户。
         </p>
       </div>
 
       <aside class="hero-stat" aria-label="项目加载概况">
-        <span class="stat-value">{{ successfulCount }}/{{ repositoryCount }}</span>
-        <span class="stat-label">Repositories Ready</span>
-        <button class="refresh-button" type="button" :disabled="isLoading" @click="$emit('refresh')">
-          <LoaderCircle v-if="isLoading" class="spin" :size="16" aria-hidden="true" />
-          <RefreshCw v-else :size="16" aria-hidden="true" />
-          <span>{{ isLoading ? '加载中' : '刷新' }}</span>
-        </button>
+        <div class="stat-card">
+          <span class="stat-value">{{ successfulCount }}/{{ repositoryCount }}</span>
+          <span class="stat-label">Repositories Ready</span>
+          <button class="refresh-button" type="button" :disabled="isLoading" @click="$emit('refresh')">
+            <LoaderCircle v-if="isLoading" class="spin" :size="16" aria-hidden="true" />
+            <RefreshCw v-else :size="16" aria-hidden="true" />
+            <span>{{ isLoading ? '加载中' : '刷新' }}</span>
+          </button>
+        </div>
+
+        <div class="commit-orbit" aria-hidden="true">
+          <div class="orbit-row">
+            <GitCommitHorizontal :size="18" />
+            <span>commit feed</span>
+            <strong>{{ totalCommits }}</strong>
+          </div>
+          <div class="orbit-line orbit-line-one"></div>
+          <div class="orbit-line orbit-line-two"></div>
+          <div class="orbit-line orbit-line-three"></div>
+        </div>
       </aside>
     </div>
   </header>
@@ -57,7 +71,8 @@ defineEmits<{
   z-index: 1;
   width: min(1180px, calc(100% - 32px));
   margin: 0 auto;
-  padding: 26px 0 56px;
+  padding: 26px 0 58px;
+  perspective: 1200px;
 }
 
 .hero-grid,
@@ -131,7 +146,7 @@ h1 {
 }
 
 .hero-summary {
-  max-width: 660px;
+  max-width: 680px;
   margin: 26px 0 0;
   color: var(--muted);
   font-size: clamp(1rem, 2vw, 1.28rem);
@@ -140,11 +155,25 @@ h1 {
 }
 
 .hero-stat {
-  min-width: min(100%, 260px);
+  position: relative;
+  min-width: min(100%, 284px);
+  transform-style: preserve-3d;
+}
+
+.stat-card {
+  position: relative;
+  z-index: 2;
   padding: 22px;
   border: 1px solid var(--border);
+  border-radius: 8px;
   background: color-mix(in srgb, var(--panel) 90%, transparent);
   box-shadow: var(--shadow);
+  transform: rotateY(-8deg) rotateX(4deg);
+  transition: transform 240ms ease;
+}
+
+.hero-stat:hover .stat-card {
+  transform: rotateY(-4deg) rotateX(2deg) translateY(-4px);
 }
 
 .stat-value {
@@ -187,14 +216,86 @@ h1 {
   transform: translateY(-2px);
 }
 
+.commit-orbit {
+  position: absolute;
+  right: -24px;
+  bottom: -72px;
+  z-index: 1;
+  width: 220px;
+  min-height: 138px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--panel) 62%, transparent);
+  box-shadow: var(--shadow);
+  transform: translateZ(-40px) rotateY(-20deg) rotateX(12deg);
+}
+
+.orbit-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.orbit-row strong {
+  margin-left: auto;
+  color: var(--text);
+}
+
+.orbit-line {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: orbit-pulse 2.6s ease-in-out infinite alternate;
+}
+
+.orbit-line-one {
+  top: 58px;
+  width: 66%;
+}
+
+.orbit-line-two {
+  top: 86px;
+  width: 84%;
+  animation-delay: 220ms;
+}
+
+.orbit-line-three {
+  top: 114px;
+  width: 48%;
+  animation-delay: 420ms;
+}
+
 .spin {
   animation: spin 900ms linear infinite;
+}
+
+@keyframes orbit-pulse {
+  from {
+    opacity: 0.38;
+    transform: scaleX(0.54);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
 }
 
 @media (max-width: 980px) {
   .hero-grid {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .hero-stat {
+    max-width: 360px;
   }
 }
 
@@ -212,6 +313,26 @@ h1 {
   .profile-avatar {
     width: 68px;
     height: 68px;
+  }
+
+  .stat-card {
+    transform: none;
+  }
+
+  .commit-orbit {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    margin-top: 12px;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-line {
+    animation: none;
+    transform: none;
   }
 }
 </style>
