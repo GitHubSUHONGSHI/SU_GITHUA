@@ -178,21 +178,54 @@ h2 {
 .repo-strips {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 16px;
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .repo-strip {
+  position: relative;
   display: flex;
   align-items: center;
   min-width: 0;
-  min-height: 42px;
+  min-height: 40px;
   gap: 8px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
+  padding: 0 12px 0 38px;
+  border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--panel) 88%, transparent);
-  font-weight: 700;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, #19a974 8%, transparent), transparent 58%),
+    color-mix(in srgb, var(--panel) 88%, transparent);
+  font-weight: 800;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 68%, transparent);
+}
+
+.repo-strip::before,
+.repo-strip::after {
+  position: absolute;
+  content: '';
+}
+
+.repo-strip::before {
+  left: 18px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: color-mix(in srgb, #19a974 48%, var(--border));
+}
+
+.repo-strip::after {
+  left: 13px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #19a974;
+  border-radius: 50%;
+  background: var(--panel);
+  transform: translateY(-50%);
+}
+
+.repo-strip svg {
+  color: color-mix(in srgb, var(--text) 78%, transparent);
 }
 
 .repo-strip span {
@@ -204,12 +237,33 @@ h2 {
 }
 
 .repo-strip strong {
-  color: var(--muted);
+  min-width: 28px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: #107a4f;
+  background: color-mix(in srgb, #19a974 12%, transparent);
+  text-align: center;
 }
 
 .repo-strip.is-error {
   color: var(--danger);
   border-color: color-mix(in srgb, var(--danger) 58%, var(--border));
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--danger) 8%, transparent), transparent 58%),
+    color-mix(in srgb, var(--panel) 88%, transparent);
+}
+
+.repo-strip.is-error::before {
+  background: color-mix(in srgb, var(--danger) 58%, var(--border));
+}
+
+.repo-strip.is-error::after {
+  border-color: var(--danger);
+}
+
+.repo-strip.is-error strong {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
 }
 
 .spin {
