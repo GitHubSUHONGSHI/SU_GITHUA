@@ -6,6 +6,7 @@ import { formatDate, formatNumber, isValidExternalUrl } from '../../utils/format
 
 defineProps<{
   index: number
+  selected: boolean
   state: RepositoryState
 }>()
 
@@ -30,7 +31,8 @@ async function copyRepositoryUrl(url: string) {
 <template>
   <article
     class="project-card"
-    :class="{ 'is-loading': state.status === 'loading', 'is-error': state.status === 'error' }"
+    :class="{ 'is-loading': state.status === 'loading', 'is-error': state.status === 'error', 'is-selected': selected }"
+    :data-repository-key="`${state.target.owner}/${state.target.repo}`"
     :style="{ '--delay': `${index * 90}ms` }"
   >
     <template v-if="state.status === 'loading'">
@@ -146,6 +148,7 @@ async function copyRepositoryUrl(url: string) {
     linear-gradient(180deg, color-mix(in srgb, var(--panel) 96%, transparent), var(--panel)),
     var(--panel);
   box-shadow: 0 18px 50px color-mix(in srgb, var(--text) 8%, transparent);
+  scroll-margin-block: 120px;
   animation: card-in 520ms ease both;
   animation-delay: var(--delay);
   transition:
@@ -163,6 +166,17 @@ async function copyRepositoryUrl(url: string) {
   transform: translateY(-6px);
 }
 
+.project-card.is-selected {
+  border-color: color-mix(in srgb, #19a974 78%, var(--border));
+  box-shadow:
+    0 26px 70px color-mix(in srgb, #19a974 18%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, #19a974 52%, transparent);
+  animation:
+    card-in 520ms ease both,
+    selected-pulse 1300ms ease 2;
+  animation-delay: var(--delay), 0ms;
+}
+
 .project-card::before {
   position: absolute;
   inset: 0 auto 0 0;
@@ -170,6 +184,11 @@ async function copyRepositoryUrl(url: string) {
   background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 14%, transparent));
   content: '';
   pointer-events: none;
+}
+
+.project-card.is-selected::before {
+  width: 5px;
+  background: linear-gradient(180deg, #19a974, color-mix(in srgb, #19a974 18%, transparent));
 }
 
 .project-card::after {
@@ -539,6 +558,17 @@ h3 {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes selected-pulse {
+  0%,
+  100% {
+    outline: 0 solid color-mix(in srgb, #19a974 0%, transparent);
+  }
+
+  45% {
+    outline: 8px solid color-mix(in srgb, #19a974 15%, transparent);
   }
 }
 </style>

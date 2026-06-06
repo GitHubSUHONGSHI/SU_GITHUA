@@ -2,6 +2,7 @@
 import { Activity, AlertTriangle, GitCommitHorizontal, LoaderCircle } from '@lucide/vue'
 import CommitTrendChart from './CommitTrendChart.vue'
 import type { CommitTrendPoint, CommitTrendState } from '../../composables/useCommitTrends'
+import type { RepositoryTarget } from '../../data/repositories'
 
 defineProps<{
   hasFailures: boolean
@@ -10,6 +11,10 @@ defineProps<{
   successfulCount: number
   totalCommits: number
   trendStates: CommitTrendState[]
+}>()
+
+defineEmits<{
+  repositorySelect: [target: RepositoryTarget]
 }>()
 </script>
 
@@ -53,11 +58,14 @@ defineProps<{
       </div>
 
       <div class="repo-strips" aria-label="仓库提交数据加载状态">
-        <div
+        <button
           v-for="state in trendStates"
           :key="`${state.target.owner}/${state.target.repo}`"
           class="repo-strip"
+          type="button"
           :class="`is-${state.status}`"
+          :aria-label="`查看 ${state.target.repo} 项目视图`"
+          @click="$emit('repositorySelect', state.target)"
         >
           <Activity v-if="state.status === 'success'" :size="15" aria-hidden="true" />
           <LoaderCircle v-else-if="state.status === 'loading'" class="spin" :size="15" aria-hidden="true" />
@@ -66,7 +74,7 @@ defineProps<{
           <strong v-if="state.status === 'success'">{{ state.total }}</strong>
           <strong v-else-if="state.status === 'loading'">...</strong>
           <strong v-else>失败</strong>
-        </div>
+        </button>
       </div>
     </div>
   </section>
@@ -195,8 +203,24 @@ h2 {
   background:
     linear-gradient(90deg, color-mix(in srgb, #19a974 8%, transparent), transparent 58%),
     color-mix(in srgb, var(--panel) 88%, transparent);
+  color: var(--text);
   font-weight: 800;
+  text-align: left;
   box-shadow: inset 0 1px 0 color-mix(in srgb, white 68%, transparent);
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.repo-strip:hover,
+.repo-strip:focus-visible {
+  border-color: color-mix(in srgb, #19a974 72%, var(--border));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 68%, transparent),
+    0 12px 26px color-mix(in srgb, #19a974 14%, transparent);
+  transform: translateY(-1px);
 }
 
 .repo-strip::before,

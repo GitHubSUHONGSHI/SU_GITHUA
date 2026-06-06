@@ -5,6 +5,7 @@ import type { RepositoryState } from '../../types/repository'
 defineProps<{
   hasFailures: boolean
   repositoryStates: RepositoryState[]
+  selectedRepositoryKey: string | null
 }>()
 
 defineEmits<{
@@ -29,6 +30,7 @@ defineEmits<{
         v-for="(state, index) in repositoryStates"
         :key="`${state.target.owner}/${state.target.repo}`"
         :index="index"
+        :selected="selectedRepositoryKey === `${state.target.owner}/${state.target.repo}`"
         :state="state"
         @retry="$emit('retry')"
       />
